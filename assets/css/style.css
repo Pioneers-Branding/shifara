@@ -3337,3 +3337,76 @@ footer ul small {
         display: none
     }
 }
+
+/* AI-content disclaimer: second disclaimer paragraph in the footer */
+.disclaimer-ai {
+    margin-top: 10px
+}
+
+/* "Cookie Settings" in the footer legal links: a button styled like the links beside it */
+.fbottom .flink {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer
+}
+
+.fbottom .flink:hover {
+    color: var(--coral)
+}
+
+/* Cookie consent banner (built by main.js) */
+.cookie-banner {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1090;
+    max-width: 620px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--navy);
+    color: #d5dde8;
+    box-shadow: 0 18px 40px -12px rgba(16, 41, 73, .55);
+    font-size: 13.5px;
+    line-height: 1.6
+}
+
+.cookie-banner[hidden] {
+    display: none
+}
+
+.cookie-banner p {
+    margin: 0 0 12px
+}
+
+.cookie-banner b {
+    color: #fff
+}
+
+.cookie-banner a {
+    color: var(--teal);
+    text-decoration: underline
+}
+
+.cookie-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end
+}
+
+/* phones: sit above the fixed Call / WhatsApp / Quote bar */
+@media (max-width: 767.98px) {
+    .cookie-banner {
+        left: 10px;
+        right: 10px;
+        bottom: calc(76px + env(safe-area-inset-bottom))
+    }
+
+    .cookie-actions .btn {
+        flex: 1
+    }
+}

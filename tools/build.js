@@ -282,8 +282,8 @@ const simpleSeo = (p, title, description, name) => T.seoHead({ url: SITE + p, ti
 // ---------- Legal pages (content in tools/pages/<slug>.html) ----------
 const LEGAL = {
     'privacy-policy': {
-        title: 'Privacy Policy',
-        desc: 'How Shifara Health collects, uses, shares and protects your personal and health data under the Digital Personal Data Protection Act, 2023.',
+        title: 'Privacy & Cookie Policy',
+        desc: 'How Shifara Health collects, uses, shares and protects your personal and health data under the Digital Personal Data Protection Act, 2023, and how we use cookies.',
     },
     'medical-disclaimer': {
         title: 'Medical Disclaimer',

@@ -197,8 +197,8 @@ window.ShifaraUI = (() => {
         const treat = treatBy[st.treatment]?.name;
         const hosp = hospBy[st.hospital];
         if (type === 'hospitals') {
-            if (treat) return `Best Hospitals for ${treat} in ${where}`;
-            return st.department ? `Best ${searchTerm(st.department)} Hospitals in ${where}` : `Best Hospitals in ${where}`;
+            if (treat) return `Hospitals for ${treat} in ${where}`;
+            return st.department ? `${searchTerm(st.department)} Hospitals in ${where}` : `Accredited Hospitals in ${where}`;
         }
         if (type === 'doctors') {
             if (hosp) {
@@ -206,11 +206,11 @@ window.ShifaraUI = (() => {
                 const full = `${searchDoctors(st.department)} at ${hospitalLabel(hosp)}, India`;
                 return full.length > 58 ? `${deptBy[st.department]?.noun || ''} Doctors at ${hospitalLabel(hosp)}, India` : full;
             }
-            if (treat) return `Best Doctors for ${treat} in ${where}`;
-            return st.department ? `Best ${searchDoctors(st.department)} in ${where}` : `Best Doctors in ${where}`;
+            if (treat) return `Doctors for ${treat} in ${where}`;
+            return st.department ? `${searchDoctors(st.department)} in ${where}` : `Doctors in ${where}`;
         }
         const what = st.department ? `${searchTerm(st.department)} Treatment` : 'Medical Treatment';
-        return hosp ? `${what} at ${hospitalLabel(hosp)}, India` : `Best ${what} in India`;
+        return hosp ? `${what} at ${hospitalLabel(hosp)}, India` : `${what} in India`;
     }
     // the browser / search result title; the H1 stays shorter
     const listingDocTitle = (type, st) => listingTitle(type, st) + (type === 'treatments' && !st.hospital ? ': Cost & Hospitals' : '');

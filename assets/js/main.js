@@ -10,6 +10,59 @@ if (location.protocol === 'file:') document.addEventListener('click', e => {
     if (url.pathname.endsWith('/')) { url.pathname += 'index.html'; a.href = url.href; }
 });
 
+// Cookie consent. Optional third-party scripts sit in the page as <script type="text/plain" data-consent="functional"
+// data-src="…"> and are only loaded once the visitor clicks "Accept all". The choice is kept for 12 months in
+// localStorage (shifaraConsent) and can be changed from the "Cookie Settings" link in the footer.
+(() => {
+    const KEY = 'shifaraConsent', MAX_AGE = 365 * 864e5;
+    const read = () => {
+        try {
+            const c = JSON.parse(localStorage.getItem(KEY));
+            return c && Date.now() - c.at < MAX_AGE ? c : null;
+        } catch (e) { return null; }
+    };
+    const loadOptional = () => document.querySelectorAll('script[type="text/plain"][data-consent="functional"]').forEach(s => {
+        const el = document.createElement('script');
+        el.src = s.dataset.src;
+        el.defer = true;
+        s.replaceWith(el);
+    });
+    let banner;
+    function save(functional) {
+        const before = read();
+        try { localStorage.setItem(KEY, JSON.stringify({ functional, at: Date.now() })); } catch (e) { }
+        banner.hidden = true;
+        if (functional) loadOptional();
+        // a widget that already ran cannot be unloaded: reload so it is gone
+        else if (before && before.functional) location.reload();
+    }
+    function show(focus) {
+        if (!banner) {
+            banner = document.createElement('div');
+            banner.className = 'cookie-banner';
+            banner.setAttribute('role', 'dialog');
+            banner.setAttribute('aria-live', 'polite');
+            banner.setAttribute('aria-label', 'Cookie preferences');
+            banner.innerHTML = `<p><b>Cookies on Shifara Health.</b> We use essential browser storage to run this site. With your
+                permission, we also load a third-party chat widget that may set its own cookies. We do not use advertising or
+                tracking cookies. <a href="${BASE}privacy-policy/#cookies">Cookie Policy</a></p>
+                <div class="cookie-actions"><button type="button" class="btn btn-sm btn-outline-light" data-c="0">Essential only</button>
+                <button type="button" class="btn btn-sm btn-coral" data-c="1">Accept all</button></div>`;
+            banner.addEventListener('click', e => {
+                const b = e.target.closest('[data-c]');
+                if (b) save(b.dataset.c === '1');
+            });
+            document.body.appendChild(banner);
+        }
+        banner.hidden = false;
+        if (focus) banner.querySelector('[data-c="1"]').focus({ preventScroll: true });
+    }
+    document.addEventListener('click', e => { if (e.target.closest('[data-cookie-settings]')) show(true); });
+    const choice = read();
+    if (!choice) show();
+    else if (choice.functional) loadOptional();
+})();
+
 // Duplicate marquee items for a seamless loop
 document.querySelectorAll('.track').forEach(t => {
     t.querySelectorAll('.lg').forEach(a => {

@@ -192,7 +192,7 @@ module.exports = function templates(UI, SITE, detailData, POSTS) {
         return `
                                 <div class="form-check consent-check">
                                     <input class="form-check-input" type="checkbox" name="consent" value="Yes" id="${id}Consent" required>
-                                    <label class="form-check-label" for="${id}Consent">I consent to Shifara Health using my details and health information to prepare a treatment plan, share it with the hospitals and doctors I choose, and contact me. If the patient is under 18, I am their parent or guardian. <a href="/privacy-policy/" target="_blank">Privacy Policy</a></label>
+                                    <label class="form-check-label" for="${id}Consent">I consent to Shifara Health using my details and health information to prepare a treatment plan, share it with the hospitals and doctors I choose, and contact me. If the patient is under 18, I am their parent or guardian. I can withdraw this consent at any time. <a href="/privacy-policy/" target="_blank">Privacy Policy</a></label>
                                 </div>`;
     }
 
@@ -922,7 +922,7 @@ ${docDepts.some(s => docs.filter(d => d.departments.includes(s)).length > 1) ? `
                     </aside>
                 </div>
             </div>
-            ${related(`Best Hospitals for ${nameIn}`, hosps.map(hospitalCard), allHospitals, `All hospitals for ${t.name}`)}
+            ${related(`Hospitals for ${nameIn}`, hosps.map(hospitalCard), allHospitals, `All hospitals for ${t.name}`)}
             ${related(`Top Doctors for ${nameIn}`, docs.map(doctorCard), allDoctors, `All doctors for ${t.name}`)}
             ${related(`Related ${noun} Treatments in India`, others.map(treatmentCard), listUrl('treatments', { department: dept }), `All ${noun} treatments`, 'row-cols-1 row-cols-sm-2 row-cols-lg-4')}
             ${ctaBand(`Planning ${t.name} in India?`, 'Tell us about your condition and we will send a treatment plan and cost estimate within 48 hours, free.', t.name)}
@@ -930,7 +930,7 @@ ${docDepts.some(s => docs.filter(d => d.departments.includes(s)).length > 1) ? `
         // up to 53 characters: 70 with the brand suffix
         const title = hasPrice(t)
             ? fit(53, `${nameIn}: Cost, Hospitals & ${who}`, `${nameIn}: Cost & Hospitals`, `${t.name} Cost in India`, nameIn)
-            : fit(53, `${nameIn}: Hospitals & ${who}`, `${nameIn}: Best Hospitals`, nameIn);
+            : fit(53, `${nameIn}: Hospitals & ${who}`, `${nameIn}: Hospitals & Cost`, nameIn);
         const price = hasPrice(t) ? ` starts from ${startingPrice(t.cost)}` : '';
         const description = fit(158,
             `${nameIn}${price}. Compare accredited hospitals and experienced ${who.toLowerCase()}, and get a free written cost estimate from Shifara Health.`,
