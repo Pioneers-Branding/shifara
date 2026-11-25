@@ -651,6 +651,10 @@ for (const type of Object.keys(LISTINGS)) {
 for (const p of linkedListings) write(`${p.slice(1)}index.html`, listingPage(p.split('/')[1], p));
 console.log(`filtered listing pages: ${linkedListings.size}`);
 
+// ---------- Top 10 & Top 3 department pages ----------
+require('./top10.js')({ UI, SITE, detailData, T, write, layout });
+require('./top3.js')({ UI, SITE, detailData, T, write, layout });
+
 // ---------- 404 page ----------
 // Served for any missing URL, so its links stay site-root ("/…"). A filter URL without its own folder
 // (/hospitals/cardiology/page/2/) is sent on to the listing page, which reads ?path= and shows the clean URL.

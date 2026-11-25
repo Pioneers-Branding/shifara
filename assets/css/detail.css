@@ -941,3 +941,241 @@
         margin-top: 14px
     }
 }
+
+/* ---------- Top 10 Department Pages ---------- */
+.t10-list {
+    display: grid;
+    gap: 20px;
+}
+
+.t10-card {
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    padding: clamp(18px, 2.5vw, 26px);
+    box-shadow: var(--shadow);
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.t10-card:hover {
+    border-color: rgba(235, 104, 97, .45);
+}
+
+.t10-top {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+}
+
+.t10-rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--coral);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: .02em;
+    margin-bottom: 8px;
+}
+
+.t10-photo {
+    width: 96px;
+    height: 96px;
+    flex: none;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--teal-soft);
+    display: grid;
+    place-items: center;
+}
+
+.t10-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+}
+
+.t10-photo .lc-initials {
+    font-size: 28px;
+}
+
+.t10-head h3 {
+    font-size: clamp(18px, 2vw, 22px);
+    font-weight: 800;
+    color: var(--navy);
+    margin: 0 0 4px;
+    line-height: 1.25;
+}
+
+.t10-head h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.t10-head h3 a:hover {
+    color: var(--coral);
+}
+
+.t10-desig {
+    color: var(--slate);
+    font-size: 14px;
+    line-height: 1.45;
+    margin: 0 0 10px;
+}
+
+.t10-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 13.5px;
+    color: var(--navy);
+    font-weight: 600;
+}
+
+.t10-badges span,
+.t10-badges a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.t10-badges a:hover {
+    color: var(--coral);
+}
+
+.t10-badges svg {
+    width: 15px;
+    height: 15px;
+    color: var(--coral);
+    flex: none;
+}
+
+.t10-bio {
+    margin: 14px 0 0;
+    color: var(--slate);
+    font-size: 14.5px;
+    line-height: 1.6;
+}
+
+.t10-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0 0;
+}
+
+.t10-skills span {
+    background: var(--bg-soft, #f7f9fc);
+    border: 1px solid var(--line);
+    color: var(--navy);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.t10-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.t10-actions .btn {
+    font-size: 13.5px;
+    padding: 8px 16px;
+}
+
+@media (max-width: 575.98px) {
+    .t10-top {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .t10-photo {
+        width: 80px;
+        height: 80px;
+        border-radius: 16px;
+    }
+}
+
+/* ---------- Top 3 Listicle Pages ---------- */
+.t3-podium {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.t3-pick {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.t3-pick-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.t3-pick .t10-photo {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+}
+
+.t3-pick h3 {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 0;
+    line-height: 1.25;
+}
+
+.t3-pick h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.t3-pick h3 a:hover {
+    color: var(--coral);
+}
+
+.t3-pick-meta {
+    font-size: 13px;
+    color: var(--slate);
+    line-height: 1.45;
+}
+
+.t3-pick-meta b {
+    color: var(--navy);
+}
+
+.t3-pick .btn {
+    margin-top: auto;
+    font-size: 13px;
+    padding: 8px 12px;
+}
+
+@media (max-width: 991.98px) {
+    .t3-podium {
+        grid-template-columns: 1fr;
+    }
+}
