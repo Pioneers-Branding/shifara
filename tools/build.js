@@ -514,7 +514,7 @@ const postDate = d => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { d
 const postCard = p => `                    <div class="col"><a href="/blog/${p.slug}/" class="post post-lg">
                         <div class="cover"><img src="${esc(p.image)}" alt="${esc(p.imageAlt)}" loading="lazy"></div>
                         <div class="body">
-                            <div class="meta">${postDate(p.date)}<i></i>${esc(p.category)}</div>
+                            <div class="meta">${esc(p.category)}</div>
                             <h3>${esc(p.title)}</h3>
                             <p>${esc(p.excerpt)}</p>
                             <span class="more">Read the guide <svg class="i" style="width:16px"><use href="#arrow" /></svg></span>
@@ -574,7 +574,7 @@ for (const p of POSTS) {
             <div class="container">
                 <nav class="lp-crumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/blog/">Blog</a><span>/</span><span>${esc(p.category)}</span></nav>
                 <h1>${esc(p.title)}</h1>
-                <p>By the Shifara Health Editorial Team · ${postDate(p.date)}</p>
+                <p>By the Shifara Health Editorial Team · ${esc(p.category)}</p>
             </div>
         </section>
         <div class="container">
@@ -599,7 +599,10 @@ ${more.map(o => `                    <li><a href="/blog/${o.slug}/">${esc(o.titl
                         <h2>Talk to a Shifara case manager</h2>
                         <p>Share your reports and get a treatment plan and written cost estimate, free.</p>
                     </div>
-                    <a href="/book-consultation/?for=${encodeURIComponent(p.title)}" class="btn btn-coral flex-none">Get free quote</a>
+                    <div class="d-flex flex-wrap gap-2 flex-none">
+                        <a href="/book-consultation/?for=${encodeURIComponent(p.title)}" class="btn btn-coral">Get free quote</a>
+                        <a href="https://wa.me/919971316164?text=${encodeURIComponent('Hi Shifara, I read "' + p.title + '" and need help planning treatment in India')}" target="_blank" rel="noopener" class="btn btn-wa">${icon('wa', 'i')}Chat on WhatsApp</a>
+                    </div>
                 </div>
             </div>
         </section>
