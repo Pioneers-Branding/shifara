@@ -14,13 +14,21 @@
  *   /lp/?dr=dr-pradeep-chowbey
  * Google Ads click ids (gclid, gbraid, wbraid) and utm_* tags are saved with every lead for attribution.
  * Unknown values are ignored, so a typo shows the general page instead of broken text.
+ *
+ * Shared by index.html and index2.html. Page options on <body>:
+ *   data-lp="lp2"          name sent to the thank-you page (?src=) - default "lp"
+ *   data-wa-mode="doctor"  WhatsApp messages are written to the doctor ("Hello Dr. …") instead of to Shifara Health
+ * The specialists section is a filterable grid when the page has #drGrid, or one scrolling row when it has #drLane.
  */
 (() => {
     'use strict';
 
+    const PAGE = document.body.dataset;
+    const WA_DOCTOR = PAGE.waMode === 'doctor';
+
     const CONFIG = {
         formAction: 'https://app.formester.com/forms/HmhWy3jl2/submissions',
-        thankYou: '../thank-you/?src=lp',
+        thankYou: '../thank-you/?src=' + encodeURIComponent(PAGE.lp || 'lp'),
         whatsapp: '919971316164',
         // Google Ads conversion tracking. Fill both to switch it on, e.g. adsId: 'AW-123456789', adsLabel: 'AbC-D_efGhIj'.
         // Left empty, no Google script loads and no cookie banner is shown. When you switch it on, update the
@@ -30,15 +38,16 @@
     };
 
     // ---------------------------------------------------------------- data
+    // ask: how a patient names it in a WhatsApp message
     const TREAT = {
-        heart: { chip: 'Heart / Cardiac', tab: 'Heart', title: 'Heart Treatment', spec: 'cardiac specialists', alias: 'cardiac cardiology cardiologist heart heart-surgery bypass cabg angioplasty valve' },
-        cancer: { chip: 'Cancer', tab: 'Cancer', title: 'Cancer Treatment', spec: 'cancer specialists', alias: 'oncology oncologist cancer chemo chemotherapy radiation bmt bone-marrow-transplant' },
-        ortho: { chip: 'Knee / Hip / Joints', tab: 'Bones & Joints', title: 'Knee & Hip Replacement', spec: 'orthopaedic surgeons', alias: 'ortho orthopedic orthopaedic orthopedics orthopaedics knee hip joint joints knee-replacement hip-replacement' },
-        neuro: { chip: 'Brain & Spine', tab: 'Brain & Spine', title: 'Brain & Spine Treatment', spec: 'brain & spine specialists', alias: 'neuro neurology neurologist neurosurgery neurosurgeon brain spine stroke brain-tumour brain-tumor spine-surgery' },
-        liver: { chip: 'Liver / Liver Transplant', tab: 'Liver & Digestive', title: 'Liver Transplant & Liver Care', spec: 'liver specialists', alias: 'liver liver-transplant gastro gastroenterology gastroenterologist hepatology' },
-        kidney: { chip: 'Kidney / Urology', tab: 'Kidney & Urology', title: 'Kidney Transplant & Urology', spec: 'kidney & urology specialists', alias: 'kidney kidney-transplant urology urologist nephrology nephrologist renal prostate' },
-        bariatric: { chip: 'Weight-loss Surgery', tab: 'Weight-loss Surgery', title: 'Weight-Loss Surgery', spec: 'bariatric surgeons', alias: 'bariatric weight-loss obesity gastric-sleeve gastric-bypass' },
-        ivf: { chip: 'IVF / Fertility', tab: 'IVF', title: 'IVF & Fertility Treatment', spec: 'fertility specialists', alias: 'ivf fertility infertility' },
+        heart: { chip: 'Heart / Cardiac', tab: 'Heart', title: 'Heart Treatment', spec: 'cardiac specialists', ask: 'heart treatment', alias: 'cardiac cardiology cardiologist heart heart-surgery bypass cabg angioplasty valve' },
+        cancer: { chip: 'Cancer', tab: 'Cancer', title: 'Cancer Treatment', spec: 'cancer specialists', ask: 'cancer treatment', alias: 'oncology oncologist cancer chemo chemotherapy radiation bmt bone-marrow-transplant' },
+        ortho: { chip: 'Knee / Hip / Joints', tab: 'Bones & Joints', title: 'Knee & Hip Replacement', spec: 'orthopaedic surgeons', ask: 'knee, hip or joint treatment', alias: 'ortho orthopedic orthopaedic orthopedics orthopaedics knee hip joint joints knee-replacement hip-replacement' },
+        neuro: { chip: 'Brain & Spine', tab: 'Brain & Spine', title: 'Brain & Spine Treatment', spec: 'brain & spine specialists', ask: 'brain or spine treatment', alias: 'neuro neurology neurologist neurosurgery neurosurgeon brain spine stroke brain-tumour brain-tumor spine-surgery' },
+        liver: { chip: 'Liver / Liver Transplant', tab: 'Liver & Digestive', title: 'Liver Transplant & Liver Care', spec: 'liver specialists', ask: 'liver treatment', alias: 'liver liver-transplant gastro gastroenterology gastroenterologist hepatology' },
+        kidney: { chip: 'Kidney / Urology', tab: 'Kidney & Urology', title: 'Kidney Transplant & Urology', spec: 'kidney & urology specialists', ask: 'kidney or urology treatment', alias: 'kidney kidney-transplant urology urologist nephrology nephrologist renal prostate' },
+        bariatric: { chip: 'Weight-loss Surgery', tab: 'Weight-loss Surgery', title: 'Weight-Loss Surgery', spec: 'bariatric surgeons', ask: 'weight-loss surgery', alias: 'bariatric weight-loss obesity gastric-sleeve gastric-bypass' },
+        ivf: { chip: 'IVF / Fertility', tab: 'IVF', title: 'IVF & Fertility Treatment', spec: 'fertility specialists', ask: 'IVF / fertility treatment', alias: 'ivf fertility infertility' },
     };
     const OTHER = 'Other / Not sure';
 
@@ -159,6 +168,10 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const icon = id => `<svg class="i"><use href="#i-${id}" /></svg>`;
     const placeOf = d => PLACE[d.city] || '';
+    const cityOf = d => Object.values(CITY).find(c => c.match.includes(d.city));
+    // "Dr. (Prof.) Balbir Singh" -> "Dr. Balbir Singh" (greeting), "Dr. Singh" (button)
+    const greetName = d => d.name.replace(/\s*\(Prof\.\)/, '');
+    const shortName = d => 'Dr. ' + d.name.split(' ').pop();
 
     function resolve(v, map) {
         if (!v) return '';
@@ -203,7 +216,12 @@
     (() => {
         const h1 = $('#lpH1'), lead = $('#lpLead'), pill = $('#lpPill');
         const T = TREAT[urlTreat], C = CITY[urlCity];
-        if (urlDoc) {
+        if (urlDoc && WA_DOCTOR) {
+            const d = urlDoc;
+            h1.innerHTML = `<span class="h1-top">Consult <em>${esc(greetName(d))}</em></span> <span class="h1-bot">${esc(d.title)}, ${esc(d.hosp)}, ${esc(placeOf(d))}</span>`;
+            lead.textContent = `Message ${greetName(d)} on WhatsApp with your medical reports for an opinion on your case, or use the form for a written cost estimate from ${d.hosp}. Free, with no obligation.`;
+            document.title = `${greetName(d)}: Consult on WhatsApp | Shifara Health`;
+        } else if (urlDoc) {
             const d = urlDoc;
             h1.innerHTML = `<span class="h1-top">Request an Opinion from <em>${esc(d.name)}</em></span> <span class="h1-bot">${esc(d.title)}, ${esc(d.hosp)}, ${esc(placeOf(d))}</span>`;
             lead.textContent = `Send your medical reports. We share them with ${d.name}'s team at ${d.hosp} and come back to you with the doctor's opinion and a written cost estimate. We can add opinions from other senior specialists for comparison. Free, with no obligation.`;
@@ -290,6 +308,9 @@
         $('#qfCtx').innerHTML = `<button type="button" class="ctx ctx-edit" data-step-to="1">${esc(T ? T.chip : OTHER)} ✎</button>`
             + (d ? `<span class="ctx"><img src="img/dr/${d.id}.webp" alt="">${esc(d.name)}<button type="button" data-clear="dr" aria-label="Remove doctor">${icon('x')}</button></span>` : '')
             + (C ? `<span class="ctx">${icon('pin')}${esc(C.name)}<button type="button" data-clear="city" aria-label="Remove city">${icon('x')}</button></span>` : '');
+        // index2: the WhatsApp link under the form names the doctor the visitor picked
+        const alt = $('#qfAltTxt');
+        if (alt) alt.innerHTML = `Prefer WhatsApp? <b>${d ? 'Message ' + esc(greetName(d)) : 'Message a specialist'}</b>`;
     }
     $('#qfCtx').addEventListener('click', e => {
         const b = e.target.closest('[data-clear]');
@@ -321,14 +342,26 @@
     });
 
     // WhatsApp links carry a ready-made first message
+    // country picked in either form, else the one from the ad URL
+    const countryNow = () => [form, form2].map(f => f.elements.country.value).find(v => v && v !== 'Other') || (urlFrom ? urlFrom.country : '');
+    // index2: the patient writes to the doctor
+    function doctorMsg(d, T, C) {
+        const from = countryNow();
+        const me = from ? `I am a patient from ${from}. ` : '';
+        if (d) return `Hello ${greetName(d)},\n\n${me}I would like your opinion on my case, and I can share my medical reports here. `
+            + `Please guide me on the next steps for a consultation with you at ${d.hosp}${placeOf(d) ? ', ' + placeOf(d) : ''}.\n\nThank you.`;
+        return `Hello Doctor,\n\n${me}I would like a specialist's opinion on ${T ? T.ask : 'my treatment'} in ${C ? C.name : 'India'}, and I can share my medical reports here. `
+            + 'Please guide me on the next steps.\n\nThank you.';
+    }
     document.addEventListener('click', e => {
         const a = e.target.closest('a[data-wa]');
         if (!a) return;
         // a doctor card's button asks about that doctor; other buttons use what the visitor picked
         const own = DOC[a.dataset.dr];
         const d = own || DOC[state.dr], T = TREAT[own ? own.t : state.t];
-        const C = own ? Object.values(CITY).find(c => c.match.includes(own.city)) : CITY[state.city];
-        const msg =`Hello Shifara Health, I would like a free treatment plan in ${C ? C.name : 'India'}.`
+        const C = own ? cityOf(own) : CITY[state.city];
+        const msg = WA_DOCTOR ? doctorMsg(d, T, C)
+            : `Hello Shifara Health, I would like a free treatment plan in ${C ? C.name : 'India'}.`
             + (T ? ` Treatment: ${T.chip}.` : '')
             + (d ? ` Doctor: ${d.name}, ${d.hosp}.` : '')
             + ' I can share my medical reports.';
@@ -388,15 +421,63 @@
     });
 
     // ---------------------------------------------------------------- specialists
-    const grid = $('#drGrid'), tabs = $('#drTabs'), more = $('#drMore');
+    const grid = $('#drGrid'), tabs = $('#drTabs'), more = $('#drMore'), lane = $('#drLane');
     const FEATURED = 12;
     let filter = DOCTORS.some(d => d.t === urlTreat) ? urlTreat : 'all', showAll = false;
 
+    // in the single row there are no filter tabs, so each card names its speciality
     const drCard = d => `<article class="dr">
-        <div class="dr-ph"><img src="img/dr/${d.id}.webp" alt="${esc(d.name)}" width="320" height="320" loading="lazy"><span class="dr-exp">${d.exp} yrs<span class="x"> experience</span></span></div>
+        <div class="dr-ph"><img src="img/dr/${d.id}.webp" alt="${esc(d.name)}" width="320" height="320" loading="lazy">${lane ? `<span class="dr-tag">${esc(TREAT[d.t].tab)}</span>` : ''}<span class="dr-exp">${d.exp} yrs<span class="x"> experience</span></span></div>
         <div class="dr-bd"><h3>${esc(d.name)}</h3><p class="dr-ti">${esc(d.title)}</p>
         <div class="dr-hs"><img src="img/logo/${d.logo}.webp" alt="" loading="lazy" height="26"><span><b>${esc(d.hosp)}</b>${esc(placeOf(d))}</span></div>
-        <a href="https://wa.me/${CONFIG.whatsapp}" class="btn btn-wa" target="_blank" rel="noopener" data-wa data-dr="${d.id}" data-track="whatsapp_click">${icon('wa')} Chat on WhatsApp</a></div></article>`;
+        <a href="https://wa.me/${CONFIG.whatsapp}" class="btn btn-wa" target="_blank" rel="noopener" data-wa data-dr="${d.id}" data-track="whatsapp_click">${icon('wa')} ${WA_DOCTOR ? 'WhatsApp ' + esc(shortName(d)) : 'Chat on WhatsApp'}</a></div></article>`;
+
+    if (lane) renderLane();
+    else renderGrid();
+
+    // index2: every specialist in one scrolling row. The doctor from the ad first, then the ad's treatment, then its city.
+    function renderLane() {
+        const C = CITY[urlCity];
+        const rank = d => (urlDoc && d.id === urlDoc.id ? -4 : 0) + (urlTreat && d.t !== urlTreat ? 2 : 0) + (C && !C.match.includes(d.city) ? 1 : 0);
+        lane.innerHTML = DOCTORS.map((d, i) => [d, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => drCard(x[0])).join('');
+
+        const prev = $('#lanePrev'), next = $('#laneNext'), bar = $('#laneBar');
+        // one "page" = as many whole cards as fit
+        const page = () => {
+            const card = lane.querySelector('.dr'), gap = parseFloat(getComputedStyle(lane).columnGap) || 0, w = card.offsetWidth + gap;
+            return Math.max(1, Math.floor((lane.clientWidth + gap) / w)) * w;
+        };
+        const go = dir => lane.scrollBy({ left: dir * page(), behavior: reduced ? 'auto' : 'smooth' });
+        prev.addEventListener('click', () => go(-1));
+        next.addEventListener('click', () => go(1));
+        let raf = 0;
+        const update = () => {
+            raf = 0;
+            const max = lane.scrollWidth - lane.clientWidth, x = lane.scrollLeft;
+            prev.disabled = x <= 2;
+            next.disabled = x >= max - 2;
+            bar.style.width = (lane.clientWidth / lane.scrollWidth * 100) + '%';
+            bar.style.left = (x / lane.scrollWidth * 100) + '%';
+        };
+        const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+        lane.addEventListener('scroll', queue, { passive: true });
+        addEventListener('resize', queue);
+        update();
+    }
+
+    function renderGrid() {
+        const count = k => DOCTORS.filter(d => d.t === k).length;
+        tabs.innerHTML = `<button type="button" class="tab" role="tab" data-f="all">All <small>${DOCTORS.length}</small></button>`
+            + Object.entries(TREAT).filter(([k]) => count(k)).map(([k, T]) => `<button type="button" class="tab" role="tab" data-f="${k}">${esc(T.tab)} <small>${count(k)}</small></button>`).join('');
+        tabs.addEventListener('click', e => {
+            const b = e.target.closest('.tab');
+            if (!b) return;
+            filter = b.dataset.f; showAll = false;
+            renderDoctors();
+        });
+        more.addEventListener('click', () => { showAll = true; renderDoctors(); });
+        renderDoctors();
+    }
 
     function renderDoctors() {
         let list = DOCTORS.filter(d => filter === 'all' || d.t === filter);
@@ -409,17 +490,6 @@
         more.hidden = shown.length === list.length;
         $$('.tab', tabs).forEach(t => t.setAttribute('aria-selected', String(t.dataset.f === filter)));
     }
-    const count = k => DOCTORS.filter(d => d.t === k).length;
-    tabs.innerHTML = `<button type="button" class="tab" role="tab" data-f="all">All <small>${DOCTORS.length}</small></button>`
-        + Object.entries(TREAT).filter(([k]) => count(k)).map(([k, T]) => `<button type="button" class="tab" role="tab" data-f="${k}">${esc(T.tab)} <small>${count(k)}</small></button>`).join('');
-    tabs.addEventListener('click', e => {
-        const b = e.target.closest('.tab');
-        if (!b) return;
-        filter = b.dataset.f; showAll = false;
-        renderDoctors();
-    });
-    more.addEventListener('click', () => { showAll = true; renderDoctors(); });
-    renderDoctors();
 
     // ---------------------------------------------------------------- cities
     const cTabs = $('#cityTabs'), cPanel = $('#cityPanel');

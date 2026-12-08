@@ -195,6 +195,34 @@ svg.i { width: 20px; height: 20px; flex: none }
 .dr .btn { margin-top: 12px; align-self: flex-start; min-height: 38px; padding: 7px 14px; font-size: 13.5px }
 #drMore { margin-top: 22px }
 
+/* Specialists in one scrolling row (index2.html). Cards keep the photo-on-top layout at every width. */
+.lane-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px }
+.lane-count { font-size: 14px; color: var(--slate); line-height: 1.4 }
+.lane-count b { display: block; color: var(--navy); font-weight: 800 }
+.lane-nav { display: flex; gap: 8px; flex: none }
+.lane-nav button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; color: var(--navy); cursor: pointer; transition: border-color .15s, background-color .15s, color .15s, opacity .15s }
+.lane-nav button:hover:not(:disabled) { background: var(--navy); border-color: var(--navy); color: #fff }
+.lane-nav button:disabled { opacity: .35; cursor: default }
+.lane-nav .prev svg { transform: rotate(180deg) }
+.dr-lane { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; margin: 0 -20px; padding: 6px 20px 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain }
+.dr-lane::-webkit-scrollbar { display: none }
+.dr-lane:focus-visible { outline-offset: -3px }
+.dr-lane .dr { flex: 0 0 74%; max-width: 280px; scroll-snap-align: start; grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding: 0; overflow: hidden }
+.dr-lane .dr-ph { border-radius: 0; aspect-ratio: 1 / .92 }
+.dr-lane .dr-bd { padding: 14px 14px 16px }
+.dr-lane .dr-exp { left: 10px; bottom: 10px; font-size: 11.5px; padding: 4px 9px }
+.dr-lane .dr-exp .x { display: inline }
+.dr-lane .dr-hs { margin-bottom: 14px }
+.dr-lane .dr .btn { align-self: stretch; margin-top: auto }
+.dr-tag { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .95); color: var(--navy); font-size: 11.5px; font-weight: 700; line-height: 1.3; box-shadow: 0 4px 12px -6px rgba(16, 41, 73, .5) }
+.lane-track { position: relative; height: 4px; margin: 2px auto 0; max-width: 320px; border-radius: 4px; background: var(--line); overflow: hidden }
+.lane-track i { position: absolute; top: 0; bottom: 0; left: 0; width: 25%; border-radius: 4px; background: var(--teal) }
+@media (min-width: 480px) { .lane-count b { display: inline } .lane-count b::after { content: " ·"; color: var(--slate); font-weight: 400 } }
+@media (min-width: 640px) { .dr-lane .dr { flex-basis: calc((100% - 28px) / 2.4); max-width: none } }
+@media (min-width: 768px) { .dr-lane { gap: 16px } .dr-lane .dr { flex-basis: calc((100% - 32px) / 3.25) } }
+/* exactly 4 cards; the 20px gap puts the 5th card just outside the row instead of showing a sliver */
+@media (min-width: 992px) { .dr-lane { gap: 20px } .dr-lane .dr { flex-basis: calc((100% - 60px) / 4) } .dr-lane .dr-bd { padding: 16px 16px 18px } }
+
 /* ---------- Mid band ---------- */
 .band { padding: 0 0 8px }
 .band-in { display: grid; gap: 20px; padding: 30px 24px; border-radius: 24px; color: #fff; background:
