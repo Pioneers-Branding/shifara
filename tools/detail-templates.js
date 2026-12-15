@@ -1,6 +1,8 @@
 // Shifara Health - HTML templates for the generated detail pages (used by tools/build.js only).
 // Each function returns { title, description, main } for one hospital, doctor or treatment, plus { head } (canonical,
 // social and schema.org tags, with absolute URLs on SITE) where the page has one.
+const { OVERALL_LISTICLE, SPECIALITY_BY_DEPT, treatmentListiclePath } = require('./hospital-listicle-data.js');
+
 module.exports = function templates(UI, SITE, detailData, POSTS) {
     const { D, HOME, esc, svg, deptName, cityName, deptBy, hospBy, treatBy, link, listUrl, wa, startingPrice, initials, logo,
         hospitalCard, doctorCard, treatmentCard, hospitalLabel, searchTerm, searchDoctors, listingTitle } = UI;
@@ -827,7 +829,7 @@ ${docDepts.some(s => docs.filter(d => d.departments.includes(s)).length > 1) ? `
         const allDoctors = listUrl('doctors', { treatment: t.id });
         const faqs = [
             ...(hasPrice(t) ? [[`How much does ${t.name} cost in India?`, `The indicative package cost in India is ${esc(t.cost)}. Your written estimate depends on your reports, the hospital and your room category, and we share it free.`]] : []),
-            ...(hosps.length ? [['Which hospitals are best for this treatment in India?', `Shifara partner hospitals for this treatment include ${andList(hosps.map(hospitalLink))}. The right hospital depends on your diagnosis, so send your reports and we will compare up to 3 hospitals for you, free. <a href="${allHospitals}">Compare partner hospitals</a>.`]] : []),
+            ...(hosps.length ? [['Which hospitals are best for this treatment in India?', `Shifara partner hospitals for this treatment include ${andList(hosps.map(hospitalLink))}. The right hospital depends on your diagnosis, so send your reports and we will compare up to 3 hospitals for you, free. <a href="${treatmentListiclePath(t)}">See Top 10 Hospitals for ${esc(t.name)} in India</a> or <a href="${allHospitals}">compare all partner hospitals</a>.`]] : []),
             ...(docs.length ? [['Who are the top doctors for this treatment in India?', `Senior specialists on our panel include ${andList((named.length > 3 ? named.slice(0, 6) : docs).map(doctorLink))}. <a href="${allDoctors}">See all doctors</a>.`]] : []),
             [`How can international patients plan this treatment in India?`, 'Send your medical reports to Shifara Health on WhatsApp or through the form on this page. A case manager replies within 24 hours, suggests suitable hospitals and specialists, and shares a written cost estimate. Our help is free for patients.'],
             ['Do I need a medical visa for treatment in India?', VISA_ANSWER],
@@ -917,6 +919,7 @@ ${docDepts.some(s => docs.filter(d => d.departments.includes(s)).length > 1) ? `
                             <div><small>Department</small><a href="${listUrl('treatments', { department: dept })}">${esc(deptName(dept))}</a></div>
                             ${hasPrice(t) ? `<div><small>Indicative cost</small><b>${esc(t.cost)}</b></div>` : ''}
                             <div><small>Partner hospitals</small><a href="${allHospitals}">${deptHospitals.length} hospitals</a></div>
+                            <div><small>Top 10 shortlist</small><a href="${treatmentListiclePath(t)}">Top 10 hospitals in India</a></div>
                             <div><small>Specialists</small><a href="${allDoctors}">${D.doctors.filter(d => d.departments.includes(dept)).length} doctors</a></div>
                         </div>${quoteBox(t.name, 'dtSideQuote', 'your treatment')}
                     </aside>
@@ -991,8 +994,8 @@ ${docDepts.some(s => docs.filter(d => d.departments.includes(s)).length > 1) ? `
             ...(type !== 'hospitals' ? [[listUrl('hospitals', filters), listingTitle('hospitals', filters)]] : []),
             ...(type !== 'doctors' ? [[listUrl('doctors', filters), listingTitle('doctors', filters)]] : []),
             ...(type !== 'treatments' && D.treatments.some(o => o.department === dept) ? [[listUrl('treatments', { department: dept }), listingTitle('treatments', { department: dept })]] : []),
-            ...(t ? [[link.treatment(t.id), `${t.name} in India`]] : []),
-        ] : !h ? ['hospitals', 'doctors', 'treatments'].filter(o => o !== type).map(o => [listUrl(o), listingTitle(o, {})]) : [];
+            ...(t ? [[link.treatment(t.id), `${t.name} in India`], [treatmentListiclePath(t), `Top 10 Hospitals for ${t.name} in India`]] : dept && SPECIALITY_BY_DEPT[dept] ? [[`/${SPECIALITY_BY_DEPT[dept].slug}/`, SPECIALITY_BY_DEPT[dept].h1]] : []),
+        ] : !h ? ['hospitals', 'doctors', 'treatments'].filter(o => o !== type).map(o => [listUrl(o), listingTitle(o, {})]).concat(type === 'hospitals' ? [[OVERALL_LISTICLE.path, OVERALL_LISTICLE.h1]] : []) : [];
         const alsoHtml = also.length ? `
                         <p>Related: ${andList(also.map(([href, text]) => `<a href="${href}">${esc(text)}</a>`))}.</p>` : '';
 

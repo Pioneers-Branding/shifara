@@ -564,7 +564,8 @@
 .dt-cost {
     border: 1px solid var(--line);
     border-radius: 16px;
-    overflow: hidden;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     margin: 6px 0 12px
 }
 
@@ -1006,6 +1007,28 @@
     font-size: 28px;
 }
 
+.t10-logo {
+    width: 96px;
+    height: 96px;
+    flex: none;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 10px;
+    display: grid;
+    place-items: center;
+}
+
+.t10-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.t10-logo .lc-initials {
+    font-size: 26px;
+}
+
 .t10-head h3 {
     font-size: clamp(18px, 2vw, 22px);
     font-weight: 800;
@@ -1059,6 +1082,18 @@
     flex: none;
 }
 
+.t10-badges .t10-accred {
+    background: var(--teal-soft);
+    color: var(--teal-d);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+}
+
+.t10-badges .t10-accred svg {
+    color: var(--teal-d);
+}
+
 .t10-bio {
     margin: 14px 0 0;
     color: var(--slate);
@@ -1103,7 +1138,8 @@
         gap: 12px;
     }
 
-    .t10-photo {
+    .t10-photo,
+    .t10-logo {
         width: 80px;
         height: 80px;
         border-radius: 16px;

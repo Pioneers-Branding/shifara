@@ -1,5 +1,6 @@
 // Shifara Health - "Top 10 [Specialist] in India" curated department pages.
 // Called by tools/build.js.
+const { SPECIALITY_BY_DEPT } = require('./hospital-listicle-data.js');
 
 module.exports = function buildTop10({ UI, SITE, detailData, T, write, layout }) {
     const { D, HOME, esc, svg, asset, deptName, cityName, link, listUrl, wa, startingPrice, initials,
@@ -462,7 +463,7 @@ ${rankedCards}
             <section class="dt-related">
                 <div class="dt-related-head">
                     <h2>Top Accredited Hospitals for ${esc(deptName(cfg.department))} in India</h2>
-                    <a href="${listUrl('hospitals', { department: cfg.department })}" class="link-arrow">All partner hospitals ${svg('arrow', 'i')}</a>
+                    <a href="${SPECIALITY_BY_DEPT[cfg.department] ? `/${SPECIALITY_BY_DEPT[cfg.department].slug}/` : listUrl('hospitals', { department: cfg.department })}" class="link-arrow">${SPECIALITY_BY_DEPT[cfg.department] ? `Top 10 ${esc(deptName(cfg.department))} hospitals` : 'All partner hospitals'} ${svg('arrow', 'i')}</a>
                 </div>
                 <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 g-lg-4">
                     ${deptHospitals.map(hospitalCard).join('\n                    ')}

@@ -635,6 +635,10 @@ for (const [kind, dataKind, items] of DETAILS) {
     collectListings(raw, 'index.html');
 }
 
+// ---------- Top 10 & Best Hospitals listicle pages ----------
+// Run before filtered listing pages so every /hospitals/... and /doctors/... filter URL they link to gets a real folder.
+require('./top10-hospitals.js')({ UI, SITE, detailData, T, write, layout });
+
 // ---------- Filtered listing pages ----------
 // Every linked filter URL gets its own listing page, so it opens on any static server
 // without rewrite rules. Other combinations (picked in the filter bar, pages 2+) are rewritten to the
